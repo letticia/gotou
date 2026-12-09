@@ -34,8 +34,29 @@ export default function HelpScreen({ onClose }: HelpScreenProps) {
           一度取得すれば、以後はオフラインで使えます。
         </p>
         <p className="settings-body-text">
-          {"勤行と御法語は、辞書をダウンロードしなくてもすぐに使えます。"
-            + "アプリは前回開いていたタブから始まります。"}
+          勤行と御法語は、辞書をダウンロードしなくてもすぐに使えます。
+        </p>
+      </section>
+
+      <h3 className="settings-subhead">表紙(「今日」の画面)</h3>
+      <section className="settings-group settings-textblock">
+        <p className="settings-body-text">
+          {"アプリを開くと、いつも「今日」の画面から始まります。"
+            + "今日やることへの入口をここにまとめてあります。"}
+        </p>
+        <ul className="settings-list">
+          <li>
+            {"おつとめ … 前回の差定で始めます。途中で止めたときは「続きから ─ ◯◯」が"
+              + "先頭に出ます。「稽古する」「ほかの差定を選ぶ」もここから。"}
+          </li>
+          <li>今日の御法語 … 前篇・後篇の当日の章。タップするとその章が開きます。</li>
+          <li>年回忌の早見表</li>
+          <li>辞書を引く … 語を入れて「引く」を押すと、辞書のタブで検索します。</li>
+        </ul>
+        <p className="settings-body-text">
+          {"初めて開いたときに「檀信徒・一般の方」か「僧侶」かを尋ねます。"
+            + "表紙の並びが変わるだけで(檀信徒はおつとめから、僧侶は辞書から)、"
+            + "どちらでもすべての機能を使えます。設定の「使う人」でいつでも変えられます。"}
         </p>
       </section>
 
@@ -83,7 +104,7 @@ export default function HelpScreen({ onClose }: HelpScreenProps) {
               + "出ます。「辞書で開く」で辞書の項目に移れます。"}
           </li>
           <li>
-            {"辞書の検索前の画面にも「今日の御法語」として前篇・後篇の当日の章が出ます。"
+            {"表紙(「今日」の画面)にも「今日の御法語」として前篇・後篇の当日の章が出ます。"
               + "タップするとその章が開きます。"}
           </li>
         </ul>
@@ -117,15 +138,23 @@ export default function HelpScreen({ onClose }: HelpScreenProps) {
       <h3 className="settings-subhead">勤行モード</h3>
       <section className="settings-group settings-textblock">
         <ul className="settings-list">
-          <li>「差定を選ぶ」から、読むおつとめを選びます。</li>
-          <li>差定名が出る扉(差定の名前が出る最初の画面)をタップすると始まります。</li>
+          <li>
+            {"表紙の「おつとめを始める」を押すと、前回の差定ですぐに始まります。"
+              + "ほかの差定は「ほかの差定を選ぶ」から選びます。"}
+          </li>
+          <li>
+            {"下のタブの「勤行」から入った場合は、差定名が出る扉(差定の名前が出る"
+              + "最初の画面)をタップすると始まります。"}
+          </li>
           <li>画面をタップするとページが進みます。片手で持って親指で送れます。</li>
           <li>戻るときは左上の「← 前へ」。</li>
           <li>
-            最後まで読むと「おつとめ、終わりです」が出ます。タップすると差定選択に戻ります。
+            最後まで読むと「おつとめ、終わりです」が出ます。タップすると表紙に戻ります。
           </li>
           <li>
-            ヘッダーの「横書き / 縦書き」で表示を切り替えられます(既定は縦書きの経本表示)。
+            {"読誦中の画面には「← 前へ」と現在地(「≡ 2 / 18」)だけを出しています。"
+              + "現在地を押して開く式次第の下に「横書きにする / 縦書きにする」"
+              + "「差定を選ぶ」「終える」があります(既定は縦書きの経本表示)。"}
           </li>
           <li>
             {"十念・三唱礼は、既定では名前を1回示すだけで次に進みます。回数を数えたい場合は"
@@ -135,6 +164,25 @@ export default function HelpScreen({ onClose }: HelpScreenProps) {
             {"ふりがなが読みにくい場合は、設定の「勤行の読み(ふりがな)」を「大きく」に"
               + "してください(本文はすでに画面いっぱいの大きさで出ています)。"}
           </li>
+        </ul>
+      </section>
+
+      <h3 className="settings-subhead">稽古する(読みと言葉を確かめる)</h3>
+      <section className="settings-group settings-textblock">
+        <p className="settings-body-text">
+          {"おつとめの前に、読みと言葉を確かめるための画面です。表紙の「稽古する」か、"
+            + "扉の左上の「稽古する」から開きます。"}
+        </p>
+        <ul className="settings-list">
+          <li>
+            {"差定の全体を、横書きで上から下へ通して見られます。句ごとに読みが付きます。"
+              + "「A-」「A+」で文字の大きさを変えられます。"}
+          </li>
+          <li>
+            {"辞書をダウンロードしてあれば、本文の語(点線の下線)をタップすると意味の小窓が"
+              + "出ます。"}
+          </li>
+          <li>偈文の見出しの「ここからおつとめ」で、その偈文から本番の画面に移れます。</li>
         </ul>
       </section>
 
@@ -160,13 +208,16 @@ export default function HelpScreen({ onClose }: HelpScreenProps) {
       <section className="settings-group settings-textblock">
         <p className="settings-body-text">
           {"おつとめの途中でアプリが閉じてしまっても、位置は覚えています。もう一度開くと、"
-            + "差定名の出る扉の画面に「続きから ─ ◯◯」が出ます。"}
+            + "表紙と、差定名の出る扉の画面に「続きから ─ ◯◯」が出ます。"}
         </p>
         <ul className="settings-list">
           <li>
             押すと中断したところから続けられます(数えかけの十念の残り回数も戻ります)。
           </li>
-          <li>押さずに画面をタップすれば、いつもどおりはじめからです。</li>
+          <li>
+            {"表紙の「はじめからつとめる」を押すか、扉の画面をタップすれば、"
+              + "いつもどおりはじめからです。"}
+          </li>
           <li>半日たった中断位置や、読み終えたおつとめについては出ません。</li>
         </ul>
       </section>
@@ -242,7 +293,7 @@ export default function HelpScreen({ onClose }: HelpScreenProps) {
       <h3 className="settings-subhead">年回忌の早見表</h3>
       <section className="settings-group settings-textblock">
         <p className="settings-body-text">
-          {"設定の「年回忌の早見表」で命日を入れると、中陰(初七日〜四十九日)・百箇日・"
+          {"表紙または設定の「年回忌の早見表」で命日を入れると、中陰(初七日〜四十九日)・百箇日・"
             + "年回忌(一周忌・三・七・十三・十七・二十三・二十七・三十三・五十回忌)の日付が"
             + "出ます。次に来る法要には「次」の印が付きます。"}
         </p>
