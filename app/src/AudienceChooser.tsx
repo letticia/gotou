@@ -29,8 +29,8 @@ export default function AudienceChooser({ onChoose }: AudienceChooserProps) {
         ))}
       </div>
       <p className="audience-chooser-note">
-        最初の画面の並びが変わるだけで、どちらを選んでもすべての機能を使えます。
-        あとから設定で変えられます。
+        {"最初の画面の並びが変わるだけで、どちらを選んでもすべての機能を使えます。"
+          + "あとから設定で変えられます。"}
       </p>
     </div>
   );

@@ -18,6 +18,17 @@ const COMMON = {
   focusable: false,
 };
 
+/** 表紙(今日)タブ: 朝日。地平線から昇る半円と光 */
+export function SunriseIcon({ className }: IconProps) {
+  return (
+    <svg {...COMMON} className={className}>
+      <path d="M3.5 18.5h17" />
+      <path d="M6.8 18.5a5.2 5.2 0 0 1 10.4 0" />
+      <path d="M12 5.5v3M5 9.2l1.9 2M19 9.2l-1.9 2" />
+    </svg>
+  );
+}
+
 /** 辞書タブ: 開いた本 */
 export function BookIcon({ className }: IconProps) {
   return (

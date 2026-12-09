@@ -2591,3 +2591,155 @@ body {
   line-height: 1.6;
   color: var(--text-secondary);
 }
+
+/* =========================================================================
+   表紙(「今日」の画面)
+   ========================================================================= */
+.home {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-5) var(--space-6);
+}
+
+.home-date {
+  margin: 0 var(--space-1);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.home-section {
+  margin-top: var(--space-5);
+}
+
+.home-heading {
+  margin: 0 var(--space-1) var(--space-2);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+}
+
+.home-service,
+.home-card,
+.home-links {
+  background: var(--bg-elevated);
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-md);
+}
+
+.home-service {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.home-service-name {
+  margin: 0;
+  font-family: var(--font-content);
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+
+.home-service-from {
+  margin: calc(-1 * var(--space-2)) 0 0;
+  font-family: var(--font-content);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.home-primary,
+.home-secondary {
+  min-height: 52px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-ui);
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.home-primary {
+  background: var(--accent-fill);
+  border: 1px solid var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.home-secondary {
+  background: none;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+
+.home-card {
+  padding: 0 var(--space-3);
+}
+
+.home-links {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.home-section > .home-links:first-child {
+  margin-top: 0;
+}
+
+.home-links button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-4);
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.home-links li + li button {
+  border-top: 1px solid var(--separator);
+}
+
+.home-links button:active {
+  background: var(--fill-subtle);
+}
+
+.home-links svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--text-tertiary);
+}
+
+.home-search {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.home-search .search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 0.9rem;
+  font-size: 1.1rem;
+}
+
+.home-search-submit {
+  flex-shrink: 0;
+  min-width: 64px;
+  min-height: var(--tap-min);
+  background: none;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  cursor: pointer;
+}

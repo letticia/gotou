@@ -12,6 +12,8 @@ import type { Memorial } from "./lib/nenkaiki";
 
 interface NenkaikiScreenProps {
   onClose: () => void;
+  /** 戻るボタンに出す、開いた元の名前(設定・今日) */
+  backLabel?: string;
 }
 
 const GROUPS: { kind: Memorial["kind"]; title: string }[] = [
@@ -20,7 +22,7 @@ const GROUPS: { kind: Memorial["kind"]; title: string }[] = [
   { kind: "nenki", title: "年回忌" },
 ];
 
-export default function NenkaikiScreen({ onClose }: NenkaikiScreenProps) {
+export default function NenkaikiScreen({ onClose, backLabel = "設定" }: NenkaikiScreenProps) {
   const [input, setInput] = useState("");
   const memorials = useMemo(() => {
     const deathDate = parseDateInput(input);
@@ -35,7 +37,7 @@ export default function NenkaikiScreen({ onClose }: NenkaikiScreenProps) {
       <div className="settings-header">
         <button type="button" className="back-button" onClick={onClose}>
           <ChevronLeftIcon />
-          <span>設定</span>
+          <span>{backLabel}</span>
         </button>
       </div>
       <h2 className="settings-title">年回忌の早見表</h2>

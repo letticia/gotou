@@ -11,7 +11,7 @@ import {
   acquisitionProgressText,
 } from "./lib/dictionaryAcquisition";
 import type { AcquisitionProgress } from "./lib/dictionaryAcquisition";
-import { ChevronLeftIcon, ChevronRightIcon } from "./Icons";
+import { ChevronLeftIcon } from "./Icons";
 import { isStandalonePwa } from "./lib/pwaDisplayMode";
 import { normalizeSearchInput } from "./lib/variants";
 import { parseInternalLinkTarget } from "./lib/internalLinks";
@@ -31,9 +31,6 @@ import {
 import { JOZEN_SEARCH_ACTION, submitJozenSearch } from "./lib/jozenSearch";
 import { loadGongyoPresets, loadGongyoUnits } from "./lib/gongyo";
 import FontScaleRow from "./FontScaleRow";
-import { chapterNumberForDate, chapterToKanji, getGohogoChapter } from "./lib/gohogo";
-import { GOHOGO_HEN_LABELS } from "./lib/gohogoHen";
-import type { GohogoHen } from "./lib/gohogoHen";
 
 /** 見出し語で引く(既定) / 一節から典拠をさがす(逆引き。docs/tenkyo-spec.md B) */
 type QueryMode = "headword" | "tenkyo";
@@ -67,15 +64,17 @@ type LoadState =
   | { status: "error"; message: string };
 
 interface SearchModeProps {
-  /** 「今日の御法語」から御法語タブのその章へ渡す */
-  onOpenGohogo?: (hen: GohogoHen, chapter: number) => void;
+  /** 表紙の検索窓から渡された検索語。受け取ったら検索欄に入れる */
+  initialQuery?: string | null;
+  onQueryHandled?: () => void;
   /** 御法語の語釈から「辞書で開く」で渡された項目。辞書が開けたら表示する */
   initialEntryId?: number | null;
   onEntryHandled?: () => void;
 }
 
 export default function SearchMode({
-  onOpenGohogo,
+  initialQuery,
+  onQueryHandled,
   initialEntryId,
   onEntryHandled,
 }: SearchModeProps = {}) {
@@ -374,16 +373,14 @@ export default function SearchMode({
     setJozenPanelKeyword(null);
   }, [query, queryMode]);
 
-  // 検索前の画面に出す「今日の御法語」。日付はマウント時に1回だけ決める
-  // (日をまたいだら次に辞書を開いたときに変わればよい)
-  const todayGohogo = useMemo(() => {
-    const chapter = chapterNumberForDate(new Date());
-    return (["zenpen", "kohen"] as GohogoHen[])
-      .map((hen) => ({ hen, chapter: getGohogoChapter(hen, chapter) }))
-      .filter((entry): entry is { hen: GohogoHen; chapter: NonNullable<typeof entry.chapter> } =>
-        entry.chapter !== null,
-      );
-  }, []);
+  // 表紙の検索窓から来た語を検索欄に入れる(辞書がまだ無くても入れておけば、
+  // 取得が済んだ時点でそのまま結果が出る)
+  useEffect(() => {
+    if (initialQuery == null) return;
+    setQuery(initialQuery);
+    setQueryMode("headword");
+    onQueryHandled?.();
+  }, [initialQuery, onQueryHandled]);
 
   // 検索前の画面に出す収録語を引く。辞書が開けた時と「ほかの語を見る」の押下時だけ。
   useEffect(() => {
@@ -595,26 +592,6 @@ export default function SearchMode({
           </ul>
           {db && query && results.length === 0 && (
             <p className="empty">該当する項目がありません</p>
-          )}
-          {/* 毎日ひとつ御法語に出あう入口。押すと御法語タブのその章が開く */}
-          {!query && onOpenGohogo && todayGohogo.length > 0 && (
-            <section className="preset-section gohogo-today-section">
-              <h3>今日の御法語</h3>
-              <ul className="gohogo-today-list">
-                {todayGohogo.map(({ hen, chapter }) => (
-                  <li key={hen}>
-                    <button type="button" onClick={() => onOpenGohogo(hen, chapter.chapter)}>
-                      <span className="gohogo-today-hen">{GOHOGO_HEN_LABELS[hen]}</span>
-                      <span className="gohogo-today-chapter">
-                        第{chapterToKanji(chapter.chapter)}章
-                      </span>
-                      <span className="gohogo-today-title">{chapter.title}</span>
-                      <ChevronRightIcon />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
           )}
           {/* 検索前の余白で語に出あえるようにする。押せばその項目へ、
               入力を始めれば通常の検索結果に切り替わる */}

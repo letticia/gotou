@@ -12,6 +12,7 @@ import {
   verticalMaxLineLength,
 } from "./lib/gongyo";
 import type { GongyoPage, GongyoPageLine, GongyoPreset } from "./lib/gongyo";
+import type { GongyoProgress } from "./lib/gongyoProgress";
 import {
   clearProgress,
   isResumable,
@@ -26,6 +27,7 @@ import {
   withDailyGohogo,
 } from "./lib/gohogo";
 import { loadGohogoHen } from "./lib/gohogoHen";
+import { DEFAULT_PRESET_ID } from "./lib/home";
 import { loadCounterMode } from "./lib/gongyoCounterMode";
 import { RUBY_TO_TEXT_RATIO, loadRubySize } from "./lib/gongyoRubySize";
 import { loadOrientation, saveOrientation, toggleOrientation } from "./lib/gongyoOrientation";
@@ -48,8 +50,10 @@ import PresetEditor from "./PresetEditor";
 import PresetPicker from "./PresetPicker";
 import { ListIcon } from "./Icons";
 
-// 選択UIが無い頃からの既定値。ユーザーが一度も選んだことが無ければこれを使う。
-const DEFAULT_PRESET_ID = "nichijo-gongyo-sanbujo";
+/** 表紙から勤行タブを開くときに「何をするか」を渡す。
+ *  recite … 前回の差定をはじめからつとめる / resume … 中断したところから /
+ *  picker … 差定を選ぶ */
+export type GongyoStart = "recite" | "resume" | "picker";
 
 // Screen Wake Lock API: 対応ブラウザでのみ有効。取得に失敗しても機能に支障はないため無視する。
 // 回転ロックはFullscreen API依存で環境により不安定なため今回はスコープ外。
@@ -88,6 +92,9 @@ type View =
 interface GongyoModeProps {
   pendingImport?: GongyoPreset | null;
   onImportHandled?: () => void;
+  /** 表紙から渡された、開いてすぐにすること */
+  start?: GongyoStart | null;
+  onStartHandled?: () => void;
   /** 読誦中(=画面全体を経本にすべき状態)かどうかをAppに伝える */
   onImmersiveChange?: (immersive: boolean) => void;
 }
@@ -95,6 +102,8 @@ interface GongyoModeProps {
 export default function GongyoMode({
   pendingImport,
   onImportHandled,
+  start,
+  onStartHandled,
   onImmersiveChange,
 }: GongyoModeProps = {}) {
   const unitsById = useMemo(() => loadGongyoUnits(), []);
@@ -180,6 +189,27 @@ export default function GongyoMode({
       ),
     );
   }, [pages]);
+
+  // 表紙から渡された指示を実行する。上の「pagesが変わったら先頭へ」の後に
+  // 置くこと(同じ描画のあとに両方が走り、後から設定したこちらの位置が残る)。
+  useEffect(() => {
+    if (!start) return;
+    onStartHandled?.();
+    if (start === "picker") {
+      setView({ name: "picker" });
+      return;
+    }
+    setView({ name: "reciting" });
+    if (pages.length === 0) return;
+    if (start === "resume" && preset && isResumable(savedProgress, preset.id, Date.now())) {
+      setNav(navFromProgress(pages, savedProgress!));
+    } else {
+      // はじめから。扉でタップして始めるのと同じ扱い(表紙がすでに扉の役をしている)
+      setNav(initState(pages));
+    }
+    setIntroShown(true);
+    // 渡された瞬間の状態で1回だけ実行する(depsはstartだけ)
+  }, [start]);
 
   useWakeLock(view.name === "reciting" && pages.length > 0);
 
@@ -379,21 +409,7 @@ export default function GongyoMode({
   function handleResume(event: React.MouseEvent) {
     event.stopPropagation();
     if (!savedProgress) return;
-    const index = resolveProgressPageIndex(
-      pages,
-      savedProgress.itemIndex,
-      savedProgress.pageOffset,
-    );
-    const base = initState(pages, index);
-    setNav({
-      ...base,
-      // カウントダウンの途中で中断していたなら、その残り回数から続ける
-      // (設定を簡易表示に変えた等でカウンターが無くなっている場合はbaseに従う)
-      counterRemaining:
-        base.counterRemaining !== null && savedProgress.counterRemaining !== null
-          ? Math.min(savedProgress.counterRemaining, base.counterRemaining)
-          : base.counterRemaining,
-    });
+    setNav(navFromProgress(pages, savedProgress));
     setIntroShown(true);
   }
 
@@ -629,6 +645,21 @@ export default function GongyoMode({
       )}
     </div>
   );
+}
+
+/** 保存してあった中断位置から、読誦の位置を組み立てる */
+function navFromProgress(pages: GongyoPage[], progress: GongyoProgress): GongyoNavState {
+  const index = resolveProgressPageIndex(pages, progress.itemIndex, progress.pageOffset);
+  const base = initState(pages, index);
+  return {
+    ...base,
+    // カウントダウンの途中で中断していたなら、その残り回数から続ける
+    // (設定を簡易表示に変えた等でカウンターが無くなっている場合はbaseに従う)
+    counterRemaining:
+      base.counterRemaining !== null && progress.counterRemaining !== null
+        ? Math.min(progress.counterRemaining, base.counterRemaining)
+        : base.counterRemaining,
+  };
 }
 
 /**

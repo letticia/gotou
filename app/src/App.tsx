@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import HomeScreen from "./HomeScreen";
 import SearchMode from "./SearchMode";
 import GongyoMode from "./GongyoMode";
 import GohogoMode from "./GohogoMode";
@@ -8,7 +9,8 @@ import AboutScreen from "./AboutScreen";
 import HelpScreen from "./HelpScreen";
 import NenkaikiScreen from "./NenkaikiScreen";
 import AudienceChooser from "./AudienceChooser";
-import { BookIcon, FlameIcon, GearIcon, ScrollIcon } from "./Icons";
+import { BookIcon, FlameIcon, GearIcon, ScrollIcon, SunriseIcon } from "./Icons";
+import type { GongyoStart } from "./GongyoMode";
 import type { GongyoPreset } from "./lib/gongyo";
 import { parseShareHash } from "./lib/presetSharing";
 import { useServiceWorkerUpdate } from "./useServiceWorkerUpdate";
@@ -21,13 +23,12 @@ import { loadGohogoHen, saveGohogoHen } from "./lib/gohogoHen";
 import type { GongyoRubySize } from "./lib/gongyoRubySize";
 import { loadRubySize, saveRubySize } from "./lib/gongyoRubySize";
 import type { Audience } from "./lib/audience";
-import { loadAudience, saveAudience } from "./lib/audience";
-import type { AppMode } from "./lib/lastMode";
-import { loadLastMode, saveLastMode } from "./lib/lastMode";
+import { DEFAULT_AUDIENCE, loadAudience, saveAudience } from "./lib/audience";
 
-type Mode = AppMode;
+type Mode = "home" | "search" | "gohogo" | "gongyo";
 
 const MODE_TITLES: Record<Mode, string> = {
+  home: "今日",
   search: "辞書",
   gohogo: "御法語",
   gongyo: "勤行",
@@ -36,20 +37,21 @@ const MODE_TITLES: Record<Mode, string> = {
 const FALLBACK_FONT_STACK = 'system-ui, -apple-system, "Hiragino Sans", sans-serif';
 
 export default function App() {
-  // 前回開いていたタブから始める(勤行・御法語だけを使う人が、毎回辞書の
-  // 「ダウンロード開始」画面を見ずに済むように)
-  const [mode, setModeState] = useState<Mode>(() =>
-    parseShareHash(window.location.hash) ? "gongyo" : loadLastMode(),
+  // いつも表紙(「今日」)から始める。開いたら今日やることが見えるようにするため。
+  // 差定の共有リンクで開いたときだけは、受け取りの画面がある勤行から始める
+  const [mode, setMode] = useState<Mode>(() =>
+    parseShareHash(window.location.hash) ? "gongyo" : "home",
   );
-
-  function setMode(next: Mode) {
-    setModeState(next);
-    saveLastMode(next);
-  }
   const [showSettings, setShowSettings] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [showNenkaiki, setShowNenkaiki] = useState(false);
+  // 表紙から開いた年回忌の早見表(設定を経由しないので、閉じたら表紙へ戻る)
+  const [nenkaikiFromHome, setNenkaikiFromHome] = useState(false);
+  // 表紙から勤行タブへ「何をするか」を渡すための受け渡し
+  const [gongyoStart, setGongyoStart] = useState<GongyoStart | null>(null);
+  // 表紙の検索窓から辞書タブへ検索語を渡すための受け渡し
+  const [dictionaryQuery, setDictionaryQuery] = useState<string | null>(null);
   // 使う人(僧侶/檀信徒)。まだ選んでいなければ null で、初回の問いを出す
   const [audience, setAudience] = useState<Audience | null>(() => loadAudience());
   // 差定の共有URLで開いたかどうかは最初の描画の前に決める。お寺で配られたリンクを
@@ -126,6 +128,16 @@ export default function App() {
     setMode("search");
   }
 
+  function handleStartGongyo(start: GongyoStart) {
+    setGongyoStart(start);
+    setMode("gongyo");
+  }
+
+  function handleSearchFromHome(query: string) {
+    setDictionaryQuery(query || null);
+    setMode("search");
+  }
+
   function handleOpenGohogo(hen: GohogoHen, chapter: number) {
     setGohogoTarget({ hen, chapter });
     setMode("gohogo");
@@ -134,13 +146,15 @@ export default function App() {
   // 初回の問い。共有リンクで開いた回は出さない(受け取ってそのままおつとめに入れる
   // ようにし、次に開いたときに尋ねる)
   const choosingAudience = audience === null && !arrivedByShare;
-  const immersive = mode === "gongyo" && gongyoImmersive && !showSettings;
-  const showTabBar = !showSettings && !immersive && !choosingAudience;
+  // 設定とその配下、または表紙から開いた早見表。タブの中身の代わりに全面に出す
+  const overlayOpen = showSettings || nenkaikiFromHome;
+  const immersive = mode === "gongyo" && gongyoImmersive && !overlayOpen;
+  const showTabBar = !overlayOpen && !immersive && !choosingAudience;
 
   const shellClassName = [
     "shell",
-    mode === "gongyo" && !showSettings && "shell-gongyo",
-    showSettings && "shell-settings",
+    mode === "gongyo" && !overlayOpen && !choosingAudience && "shell-gongyo",
+    overlayOpen && "shell-settings",
     showTabBar && "shell-with-tab-bar",
   ]
     .filter(Boolean)
@@ -161,6 +175,8 @@ export default function App() {
       )}
       {choosingAudience ? (
         <AudienceChooser onChoose={handleAudienceChange} />
+      ) : nenkaikiFromHome ? (
+        <NenkaikiScreen onClose={() => setNenkaikiFromHome(false)} backLabel="今日" />
       ) : showSettings ? (
         showHelp ? (
           <HelpScreen onClose={() => setShowHelp(false)} />
@@ -201,9 +217,21 @@ export default function App() {
               </button>
             </header>
           )}
+          {mode === "home" && (
+            <HomeScreen
+              audience={audience ?? DEFAULT_AUDIENCE}
+              onRecite={() => handleStartGongyo("recite")}
+              onResume={() => handleStartGongyo("resume")}
+              onOpenPicker={() => handleStartGongyo("picker")}
+              onOpenGohogo={handleOpenGohogo}
+              onOpenNenkaiki={() => setNenkaikiFromHome(true)}
+              onSearch={handleSearchFromHome}
+            />
+          )}
           {mode === "search" && (
             <SearchMode
-              onOpenGohogo={handleOpenGohogo}
+              initialQuery={dictionaryQuery}
+              onQueryHandled={() => setDictionaryQuery(null)}
               initialEntryId={dictionaryTarget}
               onEntryHandled={() => setDictionaryTarget(null)}
             />
@@ -220,6 +248,8 @@ export default function App() {
             <GongyoMode
               pendingImport={pendingImport}
               onImportHandled={() => setPendingImport(null)}
+              start={gongyoStart}
+              onStartHandled={() => setGongyoStart(null)}
               onImmersiveChange={setGongyoImmersive}
             />
           )}
@@ -227,6 +257,15 @@ export default function App() {
       )}
       {showTabBar && (
         <nav className="tab-bar">
+          <button
+            type="button"
+            className={mode === "home" ? "tab-bar-item active" : "tab-bar-item"}
+            onClick={() => setMode("home")}
+            aria-current={mode === "home" ? "page" : undefined}
+          >
+            <SunriseIcon />
+            <span>今日</span>
+          </button>
           <button
             type="button"
             className={mode === "search" ? "tab-bar-item active" : "tab-bar-item"}
