@@ -43,6 +43,7 @@ import {
   saveUserPreset,
 } from "./lib/userPresets";
 import GongyoOutline from "./GongyoOutline";
+import GongyoPractice from "./GongyoPractice";
 import { findSamePreset, receivedInIosBrowser } from "./lib/presetDistribution";
 import { buildShareUrl } from "./lib/presetSharing";
 import { isStandalonePwa } from "./lib/pwaDisplayMode";
@@ -52,8 +53,8 @@ import { ListIcon } from "./Icons";
 
 /** 表紙から勤行タブを開くときに「何をするか」を渡す。
  *  recite … 前回の差定をはじめからつとめる / resume … 中断したところから /
- *  picker … 差定を選ぶ */
-export type GongyoStart = "recite" | "resume" | "picker";
+ *  practice … 稽古(読みと言葉を確かめる) / picker … 差定を選ぶ */
+export type GongyoStart = "recite" | "resume" | "practice" | "picker";
 
 // Screen Wake Lock API: 対応ブラウザでのみ有効。取得に失敗しても機能に支障はないため無視する。
 // 回転ロックはFullscreen API依存で環境により不安定なため今回はスコープ外。
@@ -85,6 +86,7 @@ function useWakeLock(active: boolean) {
 
 type View =
   | { name: "reciting" }
+  | { name: "practice" }
   | { name: "picker" }
   | { name: "editor"; preset: GongyoPreset }
   | { name: "import"; preset: GongyoPreset };
@@ -99,6 +101,8 @@ interface GongyoModeProps {
   onImmersiveChange?: (immersive: boolean) => void;
   /** おつとめを終えて表紙へ戻る */
   onExit?: () => void;
+  /** 稽古の語釈から「辞書で開く」で辞書タブのその項目へ渡す */
+  onOpenDictionaryEntry?: (entryId: number) => void;
 }
 
 export default function GongyoMode({
@@ -108,6 +112,7 @@ export default function GongyoMode({
   onStartHandled,
   onImmersiveChange,
   onExit,
+  onOpenDictionaryEntry,
 }: GongyoModeProps = {}) {
   const unitsById = useMemo(() => loadGongyoUnits(), []);
   const builtinPresetsById = useMemo(() => loadGongyoPresets(), []);
@@ -198,8 +203,8 @@ export default function GongyoMode({
   useEffect(() => {
     if (!start) return;
     onStartHandled?.();
-    if (start === "picker") {
-      setView({ name: "picker" });
+    if (start === "picker" || start === "practice") {
+      setView(start === "picker" ? { name: "picker" } : { name: "practice" });
       return;
     }
     setView({ name: "reciting" });
@@ -392,6 +397,22 @@ export default function GongyoMode({
     );
   }
 
+  if (view.name === "practice") {
+    return (
+      <GongyoPractice
+        preset={preset}
+        unitsById={resolvedUnits}
+        onClose={() => setView({ name: "reciting" })}
+        onReciteFrom={(itemIndex) => {
+          setNav(initState(pages, firstPageIndexOfItem(pages, itemIndex)));
+          setIntroShown(true);
+          setView({ name: "reciting" });
+        }}
+        onOpenDictionaryEntry={onOpenDictionaryEntry}
+      />
+    );
+  }
+
   function handleOpenPicker(event: React.MouseEvent) {
     event.stopPropagation();
     setView({ name: "picker" });
@@ -441,6 +462,18 @@ export default function GongyoMode({
     return (
       <div className="gongyo gongyo-vertical gongyo-intro" onClick={() => setIntroShown(true)}>
         <div className="gongyo-header">
+          {/* 稽古への入口。本文の下に置くと差定名の高さを削って折り返すので、
+              ヘッダーに置く。扉は全面が「始める」のタップ領域なので伝播を止める */}
+          <button
+            type="button"
+            className="gongyo-intro-practice"
+            onClick={(event) => {
+              event.stopPropagation();
+              setView({ name: "practice" });
+            }}
+          >
+            稽古する
+          </button>
           <button type="button" className="gongyo-preset-select" onClick={handleOpenPicker}>
             差定を選ぶ
           </button>

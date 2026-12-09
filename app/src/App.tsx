@@ -222,6 +222,7 @@ export default function App() {
               audience={audience ?? DEFAULT_AUDIENCE}
               onRecite={() => handleStartGongyo("recite")}
               onResume={() => handleStartGongyo("resume")}
+              onPractice={() => handleStartGongyo("practice")}
               onOpenPicker={() => handleStartGongyo("picker")}
               onOpenGohogo={handleOpenGohogo}
               onOpenNenkaiki={() => setNenkaikiFromHome(true)}
@@ -252,6 +253,7 @@ export default function App() {
               onStartHandled={() => setGongyoStart(null)}
               onImmersiveChange={setGongyoImmersive}
               onExit={() => setMode("home")}
+              onOpenDictionaryEntry={handleOpenDictionaryEntry}
             />
           )}
         </>

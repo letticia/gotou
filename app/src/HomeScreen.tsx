@@ -21,6 +21,8 @@ interface HomeScreenProps {
   onRecite: () => void;
   /** 中断したところからつとめる */
   onResume: () => void;
+  /** 前回の差定で稽古する(読みと言葉を確かめる) */
+  onPractice: () => void;
   onOpenPicker: () => void;
   onOpenGohogo: (hen: GohogoHen, chapter: number) => void;
   onOpenNenkaiki: () => void;
@@ -32,6 +34,7 @@ export default function HomeScreen({
   audience,
   onRecite,
   onResume,
+  onPractice,
   onOpenPicker,
   onOpenGohogo,
   onOpenNenkaiki,
@@ -87,6 +90,14 @@ export default function HomeScreen({
           )}
         </div>
         <ul className="home-links">
+          <li>
+            <button type="button" onClick={onPractice}>
+              <span>
+                稽古する<span className="home-link-note">読みと言葉を確かめる</span>
+              </span>
+              <ChevronRightIcon />
+            </button>
+          </li>
           <li>
             <button type="button" onClick={onOpenPicker}>
               <span>{audience === "priest" ? "差定を選ぶ・配る" : "ほかの差定を選ぶ"}</span>

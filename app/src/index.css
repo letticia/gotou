@@ -2756,3 +2756,138 @@ body {
   font-size: 1rem;
   cursor: pointer;
 }
+
+.home-link-note {
+  margin-left: var(--space-3);
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+}
+
+/* =========================================================================
+   稽古(読みと言葉を確かめる画面)
+
+   本番の経本とは別物。横書き・縦スクロールで差定の全体を通して見る。
+   .shell-gongyo は高さ固定の縦flexなので、この中でスクロールさせる。
+   ========================================================================= */
+.gongyo-practice {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  color: var(--text);
+}
+
+.practice-preset-name {
+  margin: var(--space-2) 0 var(--space-1);
+  font-family: var(--font-content);
+  font-size: 1.3em;
+  font-weight: bold;
+}
+
+.practice-note {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.practice-section {
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--separator);
+}
+
+.practice-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.practice-ordinal {
+  flex-shrink: 0;
+  min-width: 1.6em;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+}
+
+.practice-heading h3 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-content);
+  font-size: 1.1em;
+  color: var(--accent);
+}
+
+.practice-counter {
+  margin-left: var(--space-2);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: normal;
+  color: var(--text-tertiary);
+}
+
+.practice-recite {
+  flex-shrink: 0;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-2);
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.practice-recite:active {
+  opacity: 0.6;
+}
+
+.practice-reading {
+  margin: 0 0 var(--space-3) calc(1.6em + var(--space-2));
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+}
+
+.practice-line {
+  margin: 0 0 0.9em;
+}
+
+.practice-ruby {
+  margin: 0;
+  font-family: var(--font-content);
+  font-size: 0.72em;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  /* 陀羅尼など全角スペース区切りの長い読みも、行の幅で折り返す */
+  overflow-wrap: anywhere;
+}
+
+.practice-text {
+  margin: 0;
+  font-family: var(--font-content);
+  font-size: 1.35em;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* 扉の「稽古する」。ヘッダーの左に置く(右の「差定を選ぶ」と同じ体裁) */
+.gongyo-intro-practice {
+  /* 高さは「差定を選ぶ」に揃える(ヘッダーが高くなると差定名が折り返す) */
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.gongyo-intro-practice:active {
+  opacity: 0.6;
+}
