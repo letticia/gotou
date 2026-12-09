@@ -97,6 +97,8 @@ interface GongyoModeProps {
   onStartHandled?: () => void;
   /** 読誦中(=画面全体を経本にすべき状態)かどうかをAppに伝える */
   onImmersiveChange?: (immersive: boolean) => void;
+  /** おつとめを終えて表紙へ戻る */
+  onExit?: () => void;
 }
 
 export default function GongyoMode({
@@ -105,6 +107,7 @@ export default function GongyoMode({
   start,
   onStartHandled,
   onImmersiveChange,
+  onExit,
 }: GongyoModeProps = {}) {
   const unitsById = useMemo(() => loadGongyoUnits(), []);
   const builtinPresetsById = useMemo(() => loadGongyoPresets(), []);
@@ -394,9 +397,8 @@ export default function GongyoMode({
     setView({ name: "picker" });
   }
 
-  // ページ送りのタップ(gongyo全体のonClick)と混ざらないよう伝播を止める
-  function handleToggleOrientation(event: React.MouseEvent) {
-    event.stopPropagation();
+  function handleToggleOrientation() {
+    setShowOutline(false);
     // 向きが変わると1タップで進む行数が変わりページ番号がずれるため、
     // 読誦中の偈文を覚えておき、切り替え後はその先頭から続けられるようにする
     restoreItemIndexRef.current = pages[nav.pageIndex]?.itemIndex ?? null;
@@ -509,11 +511,12 @@ export default function GongyoMode({
 
   function handleTap() {
     // 最終ページまで読み終えた後のタップはこれ以上進めず行き止まりになるため、
-    // 差定選択へ導く(選択画面はタブバーが出るので辞書へも移動しやすい)
+    // 表紙へ戻す(表紙が無い使われ方のときは差定選択へ)
     if (isFinished) {
       // 読み終えた位置を「続きから」として勧めても意味がないので捨てる
       forgetProgress();
-      setView({ name: "picker" });
+      if (onExit) onExit();
+      else setView({ name: "picker" });
       return;
     }
     setNav((prev) => advance(prev, pages));
@@ -581,17 +584,10 @@ export default function GongyoMode({
             ← 前へ
           </button>
         )}
-        <button
-          type="button"
-          className="gongyo-orientation-toggle"
-          onClick={handleToggleOrientation}
-          aria-label={orientation === "vertical" ? "横書きに切り替え" : "縦書きに切り替え"}
-        >
-          {orientation === "vertical" ? "横書き" : "縦書き"}
-        </button>
-        <button type="button" className="gongyo-preset-select" onClick={handleOpenPicker}>
-          差定を選ぶ
-        </button>
+        {/* 読誦中のヘッダーは「前へ」と現在地だけ。縦横の切り替え・差定選択・
+            終了は、現在地を押して開く式次第の下にある(GongyoOutline.tsx)。
+            現在地のボタンが常にあるのでヘッダーの高さは変わらない
+            (--gongyo-chrome の見積りを動かさないこと)。 */}
         {/* 通しのページ番号ではなく式次第の何番目かを示す。ここを押すと一覧が開く
             (ヘッダーにボタンを増やさず、「いまどこ?」と目をやる場所をそのまま入口にする) */}
         <button
@@ -640,6 +636,17 @@ export default function GongyoMode({
           outline={outline}
           currentItemIndex={page.itemIndex}
           onJump={handleJump}
+          orientationLabel={orientation === "vertical" ? "横書き" : "縦書き"}
+          onToggleOrientation={handleToggleOrientation}
+          onOpenPicker={() => {
+            setShowOutline(false);
+            setView({ name: "picker" });
+          }}
+          onExit={() => {
+            setShowOutline(false);
+            if (onExit) onExit();
+            else setView({ name: "picker" });
+          }}
           onClose={() => setShowOutline(false)}
         />
       )}

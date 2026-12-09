@@ -1552,7 +1552,7 @@ body {
 }
 
 /* 現在地(式次第の何番目か)。押すと式次第の一覧が開くため、押せることが
-   分かるよう枠の体裁を .gongyo-orientation-toggle に揃える。 */
+   分かるよう枠を付ける。 */
 .gongyo-position {
   display: inline-flex;
   align-items: center;
@@ -1709,6 +1709,32 @@ body {
   font-family: var(--font-ui);
   font-size: 0.9rem;
   cursor: pointer;
+}
+
+/* 式次第の下に置く、読誦中の操作(縦横の切り替え・差定選択・終了) */
+.gongyo-outline-actions {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5) 0;
+  border-top: 1px solid var(--separator);
+}
+
+.gongyo-outline-actions button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-1);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.gongyo-outline-actions button:active {
+  background: var(--fill-subtle);
 }
 
 .gongyo-outline-preset-name {
@@ -1955,19 +1981,6 @@ body {
   font-size: 0.9rem;
   cursor: pointer;
   margin-left: auto;
-}
-
-.gongyo-orientation-toggle {
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  font-family: var(--font-ui);
-  font-size: 0.8rem;
-  padding: 0.15rem 0.5rem;
-  cursor: pointer;
-  /* 「← 前へ」と隣接したときに押し間違えないよう間隔を空ける */
-  margin-left: var(--space-4);
 }
 
 /* --- 縦書き(経本)表示 ---

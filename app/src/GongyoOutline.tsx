@@ -16,6 +16,12 @@ interface GongyoOutlineProps {
   /** いま読んでいる項目のitemIndex */
   currentItemIndex: number;
   onJump: (itemIndex: number) => void;
+  /** 縦書き/横書きの切り替え。ボタンには切り替え先の名前を出す */
+  orientationLabel: string;
+  onToggleOrientation: () => void;
+  onOpenPicker: () => void;
+  /** おつとめを途中で終える(中断位置は残る) */
+  onExit: () => void;
   onClose: () => void;
 }
 
@@ -24,6 +30,10 @@ export default function GongyoOutline({
   outline,
   currentItemIndex,
   onJump,
+  orientationLabel,
+  onToggleOrientation,
+  onOpenPicker,
+  onExit,
   onClose,
 }: GongyoOutlineProps) {
   const currentRef = useRef<HTMLLIElement>(null);
@@ -80,6 +90,19 @@ export default function GongyoOutline({
             );
           })}
         </ul>
+        {/* 読誦中にしか要らない操作はここへまとめる(読誦画面のヘッダーには
+            「前へ」と現在地だけを残し、唱えている最中に目に入るものを減らす) */}
+        <div className="gongyo-outline-actions">
+          <button type="button" onClick={(e) => { stop(e); onToggleOrientation(); }}>
+            {orientationLabel}にする
+          </button>
+          <button type="button" onClick={(e) => { stop(e); onOpenPicker(); }}>
+            差定を選ぶ
+          </button>
+          <button type="button" onClick={(e) => { stop(e); onExit(); }}>
+            終える
+          </button>
+        </div>
       </div>
     </div>
   );

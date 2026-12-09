@@ -251,6 +251,7 @@ export default function App() {
               start={gongyoStart}
               onStartHandled={() => setGongyoStart(null)}
               onImmersiveChange={setGongyoImmersive}
+              onExit={() => setMode("home")}
             />
           )}
         </>
