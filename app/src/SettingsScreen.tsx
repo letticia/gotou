@@ -1,4 +1,6 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "./Icons";
+import type { Audience } from "./lib/audience";
+import { AUDIENCE_LABELS, DEFAULT_AUDIENCE } from "./lib/audience";
 import type { GongyoCounterMode } from "./lib/gongyoCounterMode";
 import type { GohogoHen } from "./lib/gohogoHen";
 import type { GongyoRubySize } from "./lib/gongyoRubySize";
@@ -7,6 +9,8 @@ import type { FontChoice } from "./lib/fontChoice";
 import { FONT_LABELS } from "./lib/fontChoice";
 
 interface SettingsScreenProps {
+  audience: Audience | null;
+  onAudienceChange: (audience: Audience) => void;
   fontChoice: FontChoice;
   onFontChange: (choice: FontChoice) => void;
   counterMode: GongyoCounterMode;
@@ -22,6 +26,8 @@ interface SettingsScreenProps {
 }
 
 export default function SettingsScreen({
+  audience,
+  onAudienceChange,
   fontChoice,
   onFontChange,
   counterMode,
@@ -44,6 +50,29 @@ export default function SettingsScreen({
         </button>
       </div>
       <h2 className="settings-title">設定</h2>
+
+      <section className="settings-group">
+        <div className="settings-row">
+          <label className="settings-row-label" htmlFor="settings-audience">
+            使う人
+          </label>
+          <select
+            id="settings-audience"
+            className="settings-select"
+            value={audience ?? DEFAULT_AUDIENCE}
+            onChange={(event) => onAudienceChange(event.target.value as Audience)}
+          >
+            {(Object.keys(AUDIENCE_LABELS) as Audience[]).map((value) => (
+              <option key={value} value={value}>
+                {AUDIENCE_LABELS[value]}
+              </option>
+            ))}
+          </select>
+        </div>
+      </section>
+      <p className="settings-footnote">
+        最初の画面の並びが変わります。どちらを選んでもすべての機能を使えます。
+      </p>
 
       <section className="settings-group">
         <div className="settings-row">

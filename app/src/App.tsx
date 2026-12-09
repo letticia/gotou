@@ -7,6 +7,7 @@ import SettingsScreen from "./SettingsScreen";
 import AboutScreen from "./AboutScreen";
 import HelpScreen from "./HelpScreen";
 import NenkaikiScreen from "./NenkaikiScreen";
+import AudienceChooser from "./AudienceChooser";
 import { BookIcon, FlameIcon, GearIcon, ScrollIcon } from "./Icons";
 import type { GongyoPreset } from "./lib/gongyo";
 import { parseShareHash } from "./lib/presetSharing";
@@ -19,6 +20,8 @@ import type { GohogoHen } from "./lib/gohogoHen";
 import { loadGohogoHen, saveGohogoHen } from "./lib/gohogoHen";
 import type { GongyoRubySize } from "./lib/gongyoRubySize";
 import { loadRubySize, saveRubySize } from "./lib/gongyoRubySize";
+import type { Audience } from "./lib/audience";
+import { loadAudience, saveAudience } from "./lib/audience";
 import type { AppMode } from "./lib/lastMode";
 import { loadLastMode, saveLastMode } from "./lib/lastMode";
 
@@ -35,7 +38,9 @@ const FALLBACK_FONT_STACK = 'system-ui, -apple-system, "Hiragino Sans", sans-ser
 export default function App() {
   // 前回開いていたタブから始める(勤行・御法語だけを使う人が、毎回辞書の
   // 「ダウンロード開始」画面を見ずに済むように)
-  const [mode, setModeState] = useState<Mode>(() => loadLastMode());
+  const [mode, setModeState] = useState<Mode>(() =>
+    parseShareHash(window.location.hash) ? "gongyo" : loadLastMode(),
+  );
 
   function setMode(next: Mode) {
     setModeState(next);
@@ -45,7 +50,14 @@ export default function App() {
   const [showAbout, setShowAbout] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [showNenkaiki, setShowNenkaiki] = useState(false);
-  const [pendingImport, setPendingImport] = useState<GongyoPreset | null>(null);
+  // 使う人(僧侶/檀信徒)。まだ選んでいなければ null で、初回の問いを出す
+  const [audience, setAudience] = useState<Audience | null>(() => loadAudience());
+  // 差定の共有URLで開いたかどうかは最初の描画の前に決める。お寺で配られたリンクを
+  // 開いた人に、受け取りより先に「どなたが使うか」を尋ねないため
+  const [pendingImport, setPendingImport] = useState<GongyoPreset | null>(() =>
+    parseShareHash(window.location.hash),
+  );
+  const [arrivedByShare] = useState(() => parseShareHash(window.location.hash) !== null);
   // 辞書の「今日の御法語」から御法語タブのその章へ渡すための受け渡し
   // (差定の共有URLで勤行へ飛ばす pendingImport と同じ流儀)
   const [gohogoTarget, setGohogoTarget] = useState<{ hen: GohogoHen; chapter: number } | null>(
@@ -67,13 +79,11 @@ export default function App() {
   const [gongyoImmersive, setGongyoImmersive] = useState(false);
   const { updateAvailable, applyUpdate } = useServiceWorkerUpdate();
 
-  // 差定の共有URL(#share=...)を開いた場合、勤行モードへ切り替えて取り込み確認を出す
+  // 差定の共有URL(#share=...)を開いた場合は勤行モードで受け取りの確認を出す
+  // (上の初期値で決めてある)。ここではURLから差定を消すだけ
   useEffect(() => {
-    const imported = parseShareHash(window.location.hash);
-    if (imported) {
+    if (parseShareHash(window.location.hash)) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
-      setMode("gongyo");
-      setPendingImport(imported);
     }
   }, []);
 
@@ -101,6 +111,11 @@ export default function App() {
     saveRubySize(next);
   }
 
+  function handleAudienceChange(next: Audience) {
+    setAudience(next);
+    saveAudience(next);
+  }
+
   function handleGohogoHenChange(next: GohogoHen) {
     setGohogoHen(next);
     saveGohogoHen(next);
@@ -116,8 +131,11 @@ export default function App() {
     setMode("gohogo");
   }
 
+  // 初回の問い。共有リンクで開いた回は出さない(受け取ってそのままおつとめに入れる
+  // ようにし、次に開いたときに尋ねる)
+  const choosingAudience = audience === null && !arrivedByShare;
   const immersive = mode === "gongyo" && gongyoImmersive && !showSettings;
-  const showTabBar = !showSettings && !immersive;
+  const showTabBar = !showSettings && !immersive && !choosingAudience;
 
   const shellClassName = [
     "shell",
@@ -141,7 +159,9 @@ export default function App() {
           </button>
         </div>
       )}
-      {showSettings ? (
+      {choosingAudience ? (
+        <AudienceChooser onChoose={handleAudienceChange} />
+      ) : showSettings ? (
         showHelp ? (
           <HelpScreen onClose={() => setShowHelp(false)} />
         ) : showNenkaiki ? (
@@ -150,6 +170,8 @@ export default function App() {
           <AboutScreen onClose={() => setShowAbout(false)} />
         ) : (
           <SettingsScreen
+            audience={audience}
+            onAudienceChange={handleAudienceChange}
             fontChoice={fontChoice}
             onFontChange={handleFontChange}
             counterMode={counterMode}

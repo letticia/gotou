@@ -2536,3 +2536,58 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* =========================================================================
+   初回の問い(使う人)
+   ========================================================================= */
+.audience-chooser {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+}
+
+.audience-chooser-title {
+  margin: var(--space-6) 0 var(--space-5);
+  font-family: var(--font-ui);
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.audience-chooser-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.audience-chooser-option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.audience-chooser-label {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.audience-chooser-description {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.audience-chooser-note {
+  margin: var(--space-5) var(--space-1) 0;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
